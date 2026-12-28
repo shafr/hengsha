@@ -1,0 +1,40 @@
+/* The ROM maps instruction fetches at zero into the SRAM copy. Link
+ * absolute constant-data references to the SRAM data-bus alias. */
+ENTRY(__start)
+
+SECTIONS
+{
+    . = 0;
+    .vectors : {
+        KEEP(*(.vectors .vectors.*))
+    }
+    .text : {
+        *(.ram_code .ram_code.*)
+        *(.text .text.*)
+        . = ALIGN(4);
+    }
+
+    _code_end_ = .;
+    .rodata (__RAM_START_ADDR + _code_end_) : AT(_code_end_) {
+        *(.rodata .rodata.* .srodata .srodata.*)
+        . = ALIGN(4);
+    }
+    _bin_size_ = LOADADDR(.rodata) + SIZEOF(.rodata);
+    _ramcode_size_div_256_ = (_bin_size_ + 255) / 256;
+    _ramcode_size_div_16_ = _ramcode_size_div_256_ * 16;
+
+    _ictag_start_ = __RAM_START_ADDR + _ramcode_size_div_256_ * 256;
+    _ictag_end_ = _ictag_start_ + 0x100;
+    . = _ictag_end_ + 0x800;
+    .bss (NOLOAD) : {
+        . = ALIGN(4);
+        _start_bss_ = .;
+        *(.sbss .sbss.* .bss .bss.*)
+        *(.data .data.* .sdata .sdata.*)   /* SDK has a little .data; zero-init it */
+        *(COMMON)
+        . = ALIGN(4);
+        _end_bss_ = .;
+    }
+
+    ASSERT(_bin_size_ <= 12288, "firmware image exceeds 12288 bytes")
+}

@@ -1,0 +1,25 @@
+# Build & tooling artifacts
+build/
+__pycache__/
+*.pyc
+**/.venv/**
+result
+result-*
+
+# Proprietary / local-only captures — NEVER commit
+dumps/
+apk/
+*.xapk
+*.apk
+*.aab
+*.keystore
+
+# Local harness / IDE state
+.opencode/
+.idea/
+
+# Android local build & SDK config
+android/.gradle/
+android/**/build/
+android/local.properties
+android/.idea/

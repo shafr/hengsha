@@ -1,0 +1,22 @@
+# Hangsha bench — persistent serial device names.
+#
+# Install:
+#   sudo cp tools/udev/99-hangsha.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger --subsystem-match=tty
+# Then the stable names appear under /dev/hangsha/ :
+#   /dev/hangsha/violet  /dev/hangsha/yellow  /dev/hangsha/blue  /dev/hangsha/nfc
+#
+# NOTE on the CP2102 boards: all three report the SAME USB serial "0001", so they
+# cannot be told apart by serial — they are pinned to their HUB SLOT (KERNELS=).
+# Keep each board in the same hub slot for its name to persist. If you move a board
+# to a different slot it takes THAT slot's name. (To make a name follow the board
+# regardless of slot, give each CP2102 a unique serial — see tools/udev/README.md.)
+# The FT232R has a unique serial, so its name follows it to any port.
+
+# --- FT232R "violet" host: matched by unique serial (any port) ---
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", ATTRS{serial}=="A101KVGM", SYMLINK+="hangsha/violet", GROUP="dialout", MODE="0660"
+
+# --- CP2102 ESP SWS/NFC hosts: pinned by hub slot (identical serial "0001") ---
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", KERNELS=="5-2.1",   SYMLINK+="hangsha/yellow", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", KERNELS=="5-2.2",   SYMLINK+="hangsha/blue",   GROUP="dialout", MODE="0660"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", KERNELS=="5-2.3.2", SYMLINK+="hangsha/nfc",    GROUP="dialout", MODE="0660"

@@ -1,0 +1,34 @@
+# Hanshow Nebular 350R-N — Reverse-Engineering & Breakthrough Timeline
+
+From a sealed 200×200 Black/White/Red e-paper shelf label (Telink TLSR825x, chip ID `62 55`) on **2026-12-15** to **visually repainting unmodified, factory-stock tags over 2.4 GHz RF with zero hardware or firmware mods** on **2026-12-21**, and **wire-free 2.4 GHz RF-OTA flashing of custom BLE orchestrator firmware (`TagAP`) onto an unwired stock tag** on **2026-12-23**.
+
+---
+
+> For the 2.4 GHz RF sequence diagram, PHY parameters, framing/CRCs, and NFC maintenance summary, see **[protocol.md](protocol.md)**.
+
+---
+
+## Day-by-Day Chronology & Major Breakthroughs
+
+| Date | Milestone | Key Breakthrough / Correction | Docs |
+|---|---|---|---|
+| **2026-12-15** | **Read-Only Flash Layout & Provisioning Analysis** | Built RAM-boot `flashdump` streaming over SWS pin PA7 (calibrated against 16 MHz `reg_system_tick`, not 24 MHz Timer0). Mapped bootloader (`0x00000`), app (`0x0D000`), sync word `0x52567853` at `0x7D000`, and confirmed **zero cryptographic firmware signing**. | `docs/progress/2026-12-15.md`, `docs/memory_map.md` |
+| **2026-12-17** | **Static OTA & RF Chain Decoded** | Solved the ramcode VMA remap (`0x840000` / negative `tjl` targets) and verified the TC32 `tjl` encoding (2334/2334). Mapped the 23-byte `0x7C000` bootloader OTA record, 19-handler RF command table, and separated the two CRCs (**CRC-16/XMODEM** vs **CRC-16/AUG-CCITT**). | `docs/progress/2026-12-17.md`, `docs/ota_descriptor.md`, `docs/ota_app_path.md`, `docs/ota_rf_commands.md` |
+| **2026-12-18** | **First Live Tag-to-Tag RF Link** | Ported `0xD34D/telink_gfsk_packet_sniffer` + Telink B85 SDK into `gfsk_tx` & `gfsk_rx` (58/58 packets matched). Built ESP32 SWS host and confirmed panel brownout on weak FT232R 3V3 rail. | `docs/progress/2026-12-18.md`, `docs/esp_sws.md` |
+| **2026-12-19** | **Wired OTA Proof, Custom App & PN532** | Proved stock bootloader installs a self-staged OTA image (`PENDING` → `INSTALLED`, no crypto gate) and booted first persistent custom app (`minapp`) from `0xD000`. Documented native B85 RF tables, discovered PB1 mechanical button, and brought up PN532 ISO-DEP. | `docs/progress/2026-12-19.md`, `docs/ota_wired_proof.md`, `docs/rf_native_params.md` |
+| **2026-12-20** | **NFC I²C Solved & Maintenance Protocol** | Proved RF-side NDEF is read-only; solved MCU-side FM11NC08 I²C (**SDA=PC0, SCL=PC1, EN=PC6, slave `0x57`**, energy-harvesting invariant). Documented the Handy Link NFC protocol: `00 C0 00 len+1 cmd` framing, **default AES-128-ECB key `16×0xFF`**, and `汉朔科技E31` maintenance handshake. | `docs/progress/2026-12-20.md`, `docs/nfc_i2c.md`, `docs/handylink_nfc.md` |
+| **2026-12-21 AM** | **Live PN532 Control & Display/EPD RE** | Drove the stock NFC maintenance channel live over PN532 (no phone/AP): `cmd 5` matched `0x7D000`, `cmd 2/8` AES auth succeeded with `16×FF`, `cmd 0` blinked red LED. Documented the `0x181f0` OSD store, `0x26000` NFC table, and stock **350R-N 200×200 BWR SSD16xx driver at `0x3D000`/`0x3F000`** (`PB7` active-low power). Proved stock NFC cannot upload raw pixels (only `cmd 0x0B` factory screen, `cmd 0x00` page switch, `cmd 0x09` RF config). | `docs/progress/2026-12-21.md`, `docs/display_partition.md` |
+| **2026-12-21 PM** | **RF Direction Reversal & Live Heartbeat** | Static analysis + live `-55 dBm` capture **reversed the earlier community rate assumption**: **uplink = 100k-sim over `PRIVATE_500K`** (`len=180`, sync `1f 7c f0 c1 07`), **downlink = native `PRIVATE_500K`**. Documented the full 3-stage wakeup/data FSM, inner CRC (`frame[24..25]`), and GZIP (`1f 8b`) `op 3` format. Discovered non-halting live SWS polling (SWS is a bus master). Built `ap_emu` (7,990 B) & OSD encoder. | `docs/progress/2026-12-21.md`, `docs/display_over_rf.md` |
+| **2026-12-21 Eve** | **2/2 Unmodified Stock Tags Repainted!** | Sniffed **46 live heartbeats (35 tags, `enc=0/0`, `wkup=50450466`)**, proved `class 0x80` LED + State 26 ACK (`-45 dBm`), and streamed 200×200 BWR GZIP images → **first-query `ACK 40 04`**. Fixed two final bugs: **`op 5` `keep_mask=0xFF`** (`0x17c84` erases bit=0!) and **`flip_y=True`** (SSD16xx `0x11=0x01` scans `Y = 199→0`). Visually confirmed on unmodified stock tags ([photo](../photos/003_first_tag.jpg), [more tags](../photos/003_more_tags.jpg)). | `docs/progress/2026-12-21.md`, `docs/display_over_rf.md` |
+| **2026-12-23** | **TagAP Orchestrator, Android App & Wire-Free RF-OTA** | Built and flashed XIP `TagAP` orchestrator firmware (`0x0D000`, stock bootloader preserved) with BLE GATT + 2.4 GHz `PRIVATE_500K` coexistence, row-streamed BWR EPD UI, persistent `0x7A000` tag cache, `PC4` NFC field-detect wake from deep sleep, and 6-digit PIN lock + Kotlin/Compose Android companion app. **Proved wire-free 2.4 GHz `class 0x20` RF-OTA live** (3,254 chunks, 22 retried, `ACK 40 04` in `217.6 s`), converting an unwired stock tag into a BLE-controllable `TagAP` ([OTA photo 1](../photos/004_ota_1.jpg), [OTA photo 2](../photos/004_ota_2.jpg)). | `docs/progress/2026-12-23.md`, `docs/tag_ap_design.md` |
+
+---
+
+## Top 5 Plot Twists & Debugging Lessons
+
+1. **Inverted RF Rate/Direction Myth (Dec 21):** Earlier third-party notes suggested 500k uplink / 100k downlink. Direct analysis of `0xf510` (`rf_tx_500k_simulate_100k`) + a live `-55 dBm` ch-2 capture proved the **exact opposite**: uplink (heartbeats & ACKs) is 100 kbps 5× bit-stretched over `PRIVATE_500K`, and downlink (AP → tag) is native `PRIVATE_500K`.
+2. **The 1-Byte `keep_mask` Trap (Dec 21):** Our first RF image transfer got `ACK 40 04` (18/18 chunks complete) yet didn't repaint the panel. Checking `0x17c84` showed `op 5` `rec[4]` is a `keep_mask` that **erases every page with bit = 0** — sending `0x00` erased page 0 immediately after `op 3` wrote it! Switching to `0xFF` lit up the panel on the very next run.
+3. **Mirrored Image → `flip_y=True` (Dec 21):** Stock SSD16xx init (`0x3d1c4`) sets Data Entry Mode `0x11 = 0x01` (`X++`, `Y--`), scanning Y from `199` down to `0`. Flipping `py = 199 - y` made the rendered image razor-sharp, upright, and un-mirrored.
+4. **SWS Non-Halting Telemetry (Dec 21):** Opening the FT232R port with RTS asserted pulses NRST (wiping RAM firmware), and `0x0602 = 0x88` restarts `main()`. Keeping one port open and reading SRAM live **without halting** (SWS is a bus master) unlocked reliable live RF sniffing and AP control.
+5. **Stock NFC Direction & Wake Pin Corrections (Dec 21–23):** `0x17a48` (`op 14`) turned out to be **RF → NFC EEPROM** provisioning, not NFC → flash; stock NFC has no raw pixel upload command (only `cmd 0x0B` factory repaint, `cmd 0x00` page switch `0..7`, and `cmd 0x09` RF config write). And on Dec 23, the true FM11NC08 field-detect wakeup pin was confirmed as **`GPIO_PC4` active-HIGH** (while `PC5` is an optional button/hall pin).
+
