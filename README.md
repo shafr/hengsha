@@ -1,5 +1,7 @@
 # hengsha
 
+![](/photos/003_more_tags.webp)
+
 Reverse engineering, protocol documentation, and open-source firmware tooling for the **Hanshow Nebular 350R-N** (200×200 Black/White/Red e-paper shelf label, Telink TLSR825x).
 
 > **Disclaimer:** This is an independent, unofficial community research project created for interoperability, education, and hardware reuse. It is not affiliated with, endorsed by, or sponsored by Hanshow Technology Co., Ltd. No proprietary firmware binaries, memory dumps, vendor manuals, or third-party APKs are included in this repository.
