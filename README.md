@@ -1,4 +1,7 @@
-# hengsha
+# hengsha ( do not ask why I came up with this name ) 
+
+
+TLDR: OTA Screen update on the `base firmware` Hanshow tags + `OTA` AP firmware + Android app. Requires only one tag to be disassembled for initial Orchestrator update.**
 
 ![](/photos/003_more_tags.webp)
 
