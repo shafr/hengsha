@@ -1,13 +1,50 @@
-# hengsha ( do not ask why I came up with this name ) 
+<p align="center">
+  <img src="photos/003_more_tags.webp" alt="hengsha — Hanshow Nebular 350R-N tags" width="336" />
+</p>
 
+<h1 align="center">hengsha</h1>
 
-TLDR: OTA Screen update on the `base firmware` Hanshow tags + `OTA` AP firmware + Android app. Requires only one tag to be disassembled for initial Orchestrator update.**
+<p align="center">
+  <sub><em>(do not ask why I came up with this name)</em></sub>
+</p>
 
-![](/photos/003_more_tags.webp)
+<p align="center">
+  <strong>TL;DR: OTA screen updates on <code>base firmware</code> Hanshow tags + <code>OTA</code> AP firmware + Android app.</strong><br />
+  Requires only one tag to be disassembled for the initial Orchestrator update.
+</p>
+
+<p align="center">
+  2.4 GHz RF · Stock-Tag Screen Updates · Wire-Free RF-OTA · BLE TagAP Coordinator · NFC Tap-to-Wake · Android App
+</p>
+
+<p align="center">
+  <a href="https://github.com/shafr/hengsha/releases"><img src="https://img.shields.io/github/v/release/shafr/hengsha?include_prereleases&label=release" alt="Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/shafr/hengsha" alt="License" /></a>
+  <img src="https://img.shields.io/badge/target-Hanshow%20Nebular%20350R--N-red" alt="Target: Hanshow Nebular 350R-N" />
+  <img src="https://img.shields.io/badge/MCU-Telink%20TLSR825x-blue" alt="MCU: Telink TLSR825x" />
+</p>
+
+<p align="center">
+  <a href="#components--releases">Components &amp; Releases</a> ·
+  <a href="#documentation">Documentation</a> ·
+  <a href="#overview--architecture">Architecture</a> ·
+  <a href="#24-ghz-rf--display-specs">RF &amp; Display</a> ·
+  <a href="#ota-specs">OTA Specs</a> ·
+  <a href="#nfc-specs">NFC Specs</a> ·
+  <a href="#progress">Progress</a> ·
+  <a href="#sources--attribution">Sources</a>
+</p>
 
 Reverse engineering, protocol documentation, and open-source firmware tooling for the **Hanshow Nebular 350R-N** (200×200 Black/White/Red e-paper shelf label, Telink TLSR825x).
 
-> **Disclaimer:** This is an independent, unofficial community research project created for interoperability, education, and hardware reuse. It is not affiliated with, endorsed by, or sponsored by Hanshow Technology Co., Ltd. No proprietary firmware binaries, memory dumps, vendor manuals, or third-party APKs are included in this repository.
+> [!NOTE]
+> This is an experimental community research project built and tested on the **Hanshow Nebular 350R-N** (Telink TLSR825x). Other Hanshow tag models, panel revisions, or stock firmware builds may behave differently or be incompatible. See [Documentation](#documentation) and [Progress](#progress) for verified setups.
+
+> [!IMPORTANT]
+> This is an independent, unofficial project created for interoperability, education, and hardware reuse. It is not affiliated with, endorsed by, or sponsored by Hanshow Technology Co., Ltd. No proprietary firmware binaries, memory dumps, vendor manuals, or third-party APKs are included in this repository — use your own legally owned hardware.
+
+> [!WARNING]
+> **Hardware damage & bricking risk:** Disassembling a sealed tag, soldering SWS debug pads, applying incorrect voltage (the TLSR825x is a 3 V device — never apply 5 V), or writing to SPI flash can permanently damage or brick your tag, battery, or e-paper panel. Always make a full read-only flash backup with [`tools/dump_flash.py`](tools/README.md) before flashing, and avoid overwriting the stock bootloader or `0x7D000` provisioning record. Proceed at your own risk.
 
 ---
 
@@ -55,7 +92,8 @@ Prebuilt coordinator firmware (`tag_ap_v0.1.24.bin`), RAM SWS flasher (`sws_flas
 
 Chronological bench notes from the Hanshow Nebular 350R-N reverse-engineering and custom firmware bring-up (December 2026).
 
-> **Note:** Local firmware/EEPROM captures, disassemblies, and third-party APK files referenced during analysis are intentionally excluded from this repository.
+> [!NOTE]
+> Local firmware/EEPROM captures, disassemblies, and third-party APK files referenced during analysis are intentionally excluded from this repository.
 
 | Log | Summary |
 |---|---|
